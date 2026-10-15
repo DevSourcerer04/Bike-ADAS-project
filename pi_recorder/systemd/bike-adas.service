@@ -1,0 +1,17 @@
+[Unit]
+Description=Bike ADAS bounded sensor recording
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=bikepi
+WorkingDirectory=/home/bikepi/bike_adas
+ExecStart=/bin/bash /home/bikepi/bike_adas/record.sh 600
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

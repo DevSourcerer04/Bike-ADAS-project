@@ -6,11 +6,12 @@ This project will combine the tested Raspberry Pi recorder at
 The bridge will eventually turn recorded camera and sensor data into explicitly
 timed, calibrated inputs for offline analysis.
 
-Phase 1 is complete: a separate local Git repository, an unchanged copy of the
-tracked analysis project, a static code audit, and an integration plan. Pi
-recorder source and bridge implementation have not been added. The local
-`A:/adas/main.py` recorder was inspected as a reference only; it is outside the
-source repository and has not been verified against the tested Pi installation.
+Phase 1 established the scaffold and analysis audit. Phase 2A has copied eight
+source/configuration files from the actual Pi installation, with matching Pi and
+Windows hashes, and inspected the complete `20261015_172011_118055` recording.
+Its 2,995 video frames decode and match the camera log. The bridge is not yet
+implemented. The earlier external `A:/adas/main.py` audit remains historical;
+that file was not used as a substitute for the verified Pi source.
 
 ```text
 bike-adas-integrated/
@@ -29,13 +30,16 @@ bike-adas-integrated/
 |   |-- scene_graph.py
 |   |-- safety_engine_updated.py
 |   `-- imu_rider_safety.py
-|-- pi_recorder/                # Reserved for selected tested Pi source files
+|-- pi_recorder/                # Verified Pi source/configuration; original bytes retained
 |-- bridge/                     # Reserved for adapters and alignment logic
 |-- configs/                    # Reserved for measured calibration/session configuration
 |-- docs/
 |   |-- SOURCE_PROVENANCE.md
 |   |-- CODE_AUDIT.md
-|   `-- INTEGRATION_PLAN.md
+|   |-- INTEGRATION_PLAN.md
+|   |-- PI_CAPTURE_EVIDENCE.md
+|   `-- PI_MANUAL_TRANSFER.md
+|-- scripts/                    # Read-only inspection and manual transfer helpers
 |-- data/                       # Local recordings/datasets; ignored except .gitkeep
 `-- outputs/                    # Generated artifacts; ignored except .gitkeep
 ```
@@ -43,6 +47,8 @@ bike-adas-integrated/
 Read [SOURCE_PROVENANCE](docs/SOURCE_PROVENANCE.md) for the exact source commit
 and file hashes, [CODE_AUDIT](docs/CODE_AUDIT.md) for observed behavior and
 defects, and [INTEGRATION_PLAN](docs/INTEGRATION_PLAN.md) for the proposed bridge.
+Read [PI_CAPTURE_EVIDENCE](docs/PI_CAPTURE_EVIDENCE.md) for the actual Pi source
+identity, file hashes, session measurements and remaining evidence limitations.
 All Python modules remain together in `analysis/`; upstream instructions assume
 that directory is the working directory. `analysis/README.md` describes upstream
 usage, not a completed integration here. Do not run it expecting the current Pi
@@ -56,10 +62,12 @@ automatically a detected object's distance. The audit records existing metric
 depth, timing, missing-sensor, and scoring limitations that need work before
 interpreting the output as a calibrated safety assessment.
 
-No packages have been installed, model weights downloaded, or full pipeline run
-for Phase 1. There is no remote and no integration commit yet. Later phases will
-copy selected source from the tested Pi installation, implement the bridge, and
-test locally before preparing a final push.
+The local scaffold baseline is committed. No packages have been installed,
+model weights downloaded, or full analysis pipeline run for these phases. There
+is no remote. Later phases will implement and test the bridge locally before
+preparing a final push. Recordings and generated inspection reports remain
+ignored by Git; the copied Pi scripts are preserved for review and were not run
+on Windows or used to modify the Pi service.
 
 Original authorship and acknowledgements remain in the copied files and in
 `analysis/README.md`. No tracked license or separate notice file was present in
