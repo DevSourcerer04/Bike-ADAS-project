@@ -9,8 +9,9 @@ timed, calibrated inputs for offline analysis.
 Phase 1 established the scaffold and analysis audit. Phase 2A has copied eight
 source/configuration files from the actual Pi installation, with matching Pi and
 Windows hashes, and inspected the complete `20261015_172011_118055` recording.
-Its 2,995 video frames decode and match the camera log. The bridge is not yet
-implemented. The earlier external `A:/adas/main.py` audit remains historical;
+Its 2,995 video frames decode and match the camera log. The bridge builds a
+versioned causal session index with references to original sensor records.
+The earlier external `A:/adas/main.py` audit remains historical;
 that file was not used as a substitute for the verified Pi source.
 
 ```text
@@ -31,14 +32,15 @@ bike-adas-integrated/
 |   |-- safety_engine_updated.py
 |   `-- imu_rider_safety.py
 |-- pi_recorder/                # Verified Pi source/configuration; original bytes retained
-|-- bridge/                     # Reserved for adapters and alignment logic
+|-- bridge/                     # Read-only session index builder and focused tests
 |-- configs/                    # Reserved for measured calibration/session configuration
 |-- docs/
 |   |-- SOURCE_PROVENANCE.md
 |   |-- CODE_AUDIT.md
 |   |-- INTEGRATION_PLAN.md
 |   |-- PI_CAPTURE_EVIDENCE.md
-|   `-- PI_MANUAL_TRANSFER.md
+|   |-- PI_MANUAL_TRANSFER.md
+|   `-- BRIDGE_SESSION_V1.md
 |-- scripts/                    # Read-only inspection and manual transfer helpers
 |-- data/                       # Local recordings/datasets; ignored except .gitkeep
 `-- outputs/                    # Generated artifacts; ignored except .gitkeep
@@ -49,6 +51,8 @@ and file hashes, [CODE_AUDIT](docs/CODE_AUDIT.md) for observed behavior and
 defects, and [INTEGRATION_PLAN](docs/INTEGRATION_PLAN.md) for the proposed bridge.
 Read [PI_CAPTURE_EVIDENCE](docs/PI_CAPTURE_EVIDENCE.md) for the actual Pi source
 identity, file hashes, session measurements and remaining evidence limitations.
+See [BRIDGE_SESSION_V1](docs/BRIDGE_SESSION_V1.md) for the one-command index build,
+output format, causal matching rules and measured association results.
 All Python modules remain together in `analysis/`; upstream instructions assume
 that directory is the working directory. `analysis/README.md` describes upstream
 usage, not a completed integration here. Do not run it expecting the current Pi
@@ -64,8 +68,8 @@ interpreting the output as a calibrated safety assessment.
 
 The local scaffold baseline is committed. No packages have been installed,
 model weights downloaded, or full analysis pipeline run for these phases. There
-is no remote. Later phases will implement and test the bridge locally before
-preparing a final push. Recordings and generated inspection reports remain
+is no remote. Later phases will build on the session index and test integration
+locally before preparing a final push. Recordings and generated inspection reports remain
 ignored by Git; the copied Pi scripts are preserved for review and were not run
 on Windows or used to modify the Pi service.
 
