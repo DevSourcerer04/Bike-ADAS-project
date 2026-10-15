@@ -14,6 +14,12 @@ versioned causal session index with references to original sensor records.
 The earlier external `A:/adas/main.py` audit remains historical;
 that file was not used as a substitute for the verified Pi source.
 
+Phase 2B's bridge is committed locally. Phase 2C adds opt-in unannotated video
+and passed an isolated Pi hardware bench; deployment to the installed service
+remains pending.
+The original verified recorder is preserved in Git history (`6ebc6f1`), while
+the current `pi_recorder/main.py` and `record.sh` contain the bench-tested changes.
+
 ```text
 bike-adas-integrated/
 |-- .gitignore
@@ -31,7 +37,7 @@ bike-adas-integrated/
 |   |-- scene_graph.py
 |   |-- safety_engine_updated.py
 |   `-- imu_rider_safety.py
-|-- pi_recorder/                # Verified Pi source/configuration; original bytes retained
+|-- pi_recorder/                # Verified source plus local Phase 2C candidate changes
 |-- bridge/                     # Read-only session index builder and focused tests
 |-- configs/                    # Reserved for measured calibration/session configuration
 |-- docs/
@@ -40,8 +46,11 @@ bike-adas-integrated/
 |   |-- INTEGRATION_PLAN.md
 |   |-- PI_CAPTURE_EVIDENCE.md
 |   |-- PI_MANUAL_TRANSFER.md
-|   `-- BRIDGE_SESSION_V1.md
+|   |-- BRIDGE_SESSION_V1.md
+|   |-- RAW_VIDEO_BENCH.md
+|   `-- PHASE2C_BENCH_RESULT.md
 |-- scripts/                    # Read-only inspection and manual transfer helpers
+|-- tests/                      # Local raw-video regression and bench-checker tests
 |-- data/                       # Local recordings/datasets; ignored except .gitkeep
 `-- outputs/                    # Generated artifacts; ignored except .gitkeep
 ```
@@ -53,6 +62,11 @@ Read [PI_CAPTURE_EVIDENCE](docs/PI_CAPTURE_EVIDENCE.md) for the actual Pi source
 identity, file hashes, session measurements and remaining evidence limitations.
 See [BRIDGE_SESSION_V1](docs/BRIDGE_SESSION_V1.md) for the one-command index build,
 output format, causal matching rules and measured association results.
+See [RAW_VIDEO_BENCH](docs/RAW_VIDEO_BENCH.md) for the opt-in raw-video candidate,
+local checks, isolated staging plan and exact 60-second bench command.
+The password-prompted helper is `scripts/Invoke-Phase2CBench.ps1`; see
+[PHASE2C_BENCH_RESULT](docs/PHASE2C_BENCH_RESULT.md) for the passed isolated bench,
+283 matching raw/annotated/log frames, visual review and recorded limitations.
 All Python modules remain together in `analysis/`; upstream instructions assume
 that directory is the working directory. `analysis/README.md` describes upstream
 usage, not a completed integration here. Do not run it expecting the current Pi
@@ -70,8 +84,9 @@ The local scaffold baseline is committed. No packages have been installed,
 model weights downloaded, or full analysis pipeline run for these phases. There
 is no remote. Later phases will build on the session index and test integration
 locally before preparing a final push. Recordings and generated inspection reports remain
-ignored by Git; the copied Pi scripts are preserved for review and were not run
-on Windows or used to modify the Pi service.
+ignored by Git. The raw-video candidate passed local tests and a 60-second Pi
+bench in `/home/bikepi/bike_adas_phase2c_review`. It has not been deployed to the
+installed recorder; the installed files and service remain unchanged.
 
 Original authorship and acknowledgements remain in the copied files and in
 `analysis/README.md`. No tracked license or separate notice file was present in

@@ -371,11 +371,36 @@ def detect_people(cv2, net, frame, threshold, all_objects):
     return found
 
 
-def camera_loop(args, sensors, frames, video_path, stop, path, started):
+def start_video_writer(cv2, path, fps, frame, role):
+    """Open an MJPG writer, reporting which output failed before any write."""
+    size = (frame.shape[1], frame.shape[0])
+    writer = None
+    try:
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), fps, size)
+        if not writer.isOpened():
+            raise RuntimeError("isOpened() returned false")
+    except Exception as exc:
+        if writer is not None:
+            try:
+                writer.release()
+            except Exception:
+                pass  # Preserve the startup error, not a cleanup error.
+        raise RuntimeError(
+            f"Cannot start {role} video writer: {path} "
+            f"(MJPG, {fps:g} FPS, {size[0]}x{size[1]}): {exc}"
+        ) from exc
+    return writer
+
+
+def camera_loop(args, sensors, frames, video_path, stop, path, started,
+                *, raw_video_path=None, video_counts=None):
     model_proto = HERE / "deploy.prototxt"
     model_weights = HERE / "mobilenet_iter_73000.caffemodel"
     cap = None
     writer = None
+    raw_writer = None
+    if video_counts is None:
+        video_counts = {"video_attempted_frames": 0, "raw_video_attempted_frames": 0}
     try:
         import cv2
 
@@ -391,6 +416,16 @@ def camera_loop(args, sensors, frames, video_path, stop, path, started):
                 if not ok or frame is None:
                     raise RuntimeError("USB camera stopped providing frames")
                 captured = stamp(started)
+                if raw_video_path is not None:
+                    if raw_writer is None:
+                        raw_writer = start_video_writer(cv2, raw_video_path, args.camera_fps, frame, "raw")
+                        # Validate both outputs before the first raw write. The
+                        # default annotated-only path retains its original order.
+                        writer = start_video_writer(cv2, video_path, args.camera_fps, frame, "annotated")
+                    # Same read/stamp and next frame_index as the annotated frame.
+                    # detect_people below draws boxes onto frame in place.
+                    video_counts["raw_video_attempted_frames"] += 1
+                    raw_writer.write(frame)
                 found = detect_people(cv2, net, frame, args.confidence, args.all_objects)
                 index += 1
                 record = {**captured, "frame_index": index,
@@ -417,12 +452,8 @@ def camera_loop(args, sensors, frames, video_path, stop, path, started):
 
                 if video_path is not None:
                     if writer is None:
-                        writer = cv2.VideoWriter(str(video_path),
-                                                 cv2.VideoWriter_fourcc(*"MJPG"),
-                                                 args.camera_fps,
-                                                 (frame.shape[1], frame.shape[0]))
-                        if not writer.isOpened():
-                            raise RuntimeError(f"Cannot create AVI at {video_path}")
+                        writer = start_video_writer(cv2, video_path, args.camera_fps, frame, "annotated")
+                    video_counts["video_attempted_frames"] += 1
                     writer.write(frame)
 
                 encoded, jpeg = cv2.imencode(".jpg", frame,
@@ -431,16 +462,24 @@ def camera_loop(args, sensors, frames, video_path, stop, path, started):
                     frames.update(jpeg.tobytes())
                 stop.wait(max(0, 1.0 / args.camera_fps - (time.monotonic() - begun)))
     finally:
-        if writer is not None:
-            writer.release()
-        if cap is not None:
-            cap.release()
-        frames.close()
+        try:
+            if raw_writer is not None:
+                raw_writer.release()
+        finally:
+            try:
+                if writer is not None:
+                    writer.release()
+            finally:
+                try:
+                    if cap is not None:
+                        cap.release()
+                finally:
+                    frames.close()
 
 
-def worker(name, function, args, state, stop, path, started, *extra):
+def worker(name, function, args, state, stop, path, started, *extra, **options):
     try:
-        function(args, state, *extra, stop, path, started)
+        function(args, state, *extra, stop, path, started, **options)
     except Exception as exc:
         state.fail(name, exc)
         print(f"{name} ERROR: {exc}", flush=True)
@@ -463,6 +502,8 @@ def cli():
     parser.add_argument("--confidence", type=float, default=0.45)
     parser.add_argument("--all-objects", action="store_true", help="Detect all VOC classes")
     parser.add_argument("--save-video", action="store_true", help="Write annotated MJPEG AVI")
+    parser.add_argument("--save-raw-video", action="store_true",
+                        help="Also write unannotated MJPEG AVI from the same frames (requires --save-video)")
     parser.add_argument("--stop-on-sensor-error", action="store_true",
                         help="End the run if an enabled sensor fails or goes stale after startup")
     parser.add_argument("--http-port", type=int, default=8000)
@@ -479,6 +520,8 @@ def cli():
         parser.error("RPLIDAR and TFmini-S need different serial ports")
     if all((args.no_camera, args.no_lidar, args.no_tfmini, args.no_imu)):
         parser.error("All sensors have been disabled")
+    if args.save_raw_video and (not args.save_video or args.no_camera):
+        parser.error("--save-raw-video requires --save-video and an enabled camera")
     return args
 
 
@@ -492,12 +535,16 @@ def main():
     run_id = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S_%f")
     paths = {name: HERE / f"{run_id}_{name}.jsonl" for name in enabled}
     video_path = HERE / f"{run_id}_annotated.avi" if args.save_video and "camera" in enabled else None
+    raw_video_path = HERE / f"{run_id}_raw.avi" if args.save_raw_video else None
+    video_counts = {"video_attempted_frames": 0, "raw_video_attempted_frames": 0}
     info_path = HERE / f"{run_id}_run_info.json"
     manifest = {
         "started_utc": utc_now(), "folder": str(HERE),
         "settings": vars(args),
         "files": {name: path.name for name, path in paths.items()},
         "video": video_path.name if video_path else None,
+        "raw_video": raw_video_path.name if raw_video_path else None,
+        **video_counts,
         "notes": ["All distances are independent readings, not camera-to-LiDAR fusion.",
                   "RPLIDAR closest_m_360 can come from any direction.",
                   "MPU-6050 uses +/-4g and +/-500 deg/s; no orientation calibration."],
@@ -512,9 +559,10 @@ def main():
 
     previous_sigterm = signal.signal(signal.SIGTERM, request_stop)
 
-    def spawn(name, fn, *extra):
+    def spawn(name, fn, *extra, **options):
         t = threading.Thread(target=worker,
                              args=(name, fn, args, state, stop, paths[name], started, *extra),
+                             kwargs=options,
                              name=name, daemon=True)
         t.start()
         threads.append(t)
@@ -523,7 +571,8 @@ def main():
     server_thread = None
     try:
         if "camera" in enabled:
-            spawn("camera", camera_loop, frames, video_path)
+            spawn("camera", camera_loop, frames, video_path,
+                  raw_video_path=raw_video_path, video_counts=video_counts)
         if "rplidar" in enabled:
             spawn("rplidar", lidar_loop)
         if "tfmini" in enabled:
@@ -542,6 +591,8 @@ def main():
             print(f"  {name}: {path.name}", flush=True)
         if video_path:
             print(f"  video: {video_path.name}", flush=True)
+        if raw_video_path:
+            print(f"  raw video: {raw_video_path.name}", flush=True)
         print("Stop with Ctrl+C.", flush=True)
 
         while not stop.is_set():
@@ -574,6 +625,8 @@ def main():
         frames.close()
         final_readings = state.snapshot()
         manifest["ended_utc"] = utc_now()
+        # Attempts count calls to write(), not successfully encoded frames.
+        manifest.update(video_counts)
         manifest["final_status"] = {
             name: {"status": "error" if item["status"] == "error"
                     else status_at_stop[name]["status"], "error": item["error"],

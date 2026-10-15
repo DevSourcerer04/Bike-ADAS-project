@@ -6,9 +6,14 @@ PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="${BIKE_PYTHON:-/home/bikepi/bike-venv/bin/python}"
 SECONDS_TO_RECORD="${1:-600}"
 
-if [[ $# -gt 1 || ! "$SECONDS_TO_RECORD" =~ ^[1-9][0-9]*$ ]]; then
-    echo "Usage: bash record.sh [positive-duration-in-seconds]" >&2
+if [[ $# -gt 2 || ! "$SECONDS_TO_RECORD" =~ ^[1-9][0-9]*$ ||
+      ( $# -eq 2 && "${2:-}" != "--save-raw-video" ) ]]; then
+    echo "Usage: bash record.sh [positive-duration-in-seconds] [--save-raw-video]" >&2
     exit 2
+fi
+raw_video_args=()
+if [[ "${2:-}" == "--save-raw-video" ]]; then
+    raw_video_args+=(--save-raw-video)
 fi
 
 if [[ ! -x "$PYTHON" ]]; then
@@ -74,4 +79,4 @@ printf 'Recording %s seconds | camera=%s | RPLIDAR=%s | TFmini=%s\n' \
 exec "$PYTHON" "$PROJECT_DIR/main.py" \
     --seconds "$SECONDS_TO_RECORD" --save-video --stop-on-sensor-error \
     --device "$CAMERA_DEVICE" --lidar-port "$LIDAR_PORT" \
-    --tfmini-port "$TFMINI_PORT"
+    --tfmini-port "$TFMINI_PORT" "${raw_video_args[@]}"
