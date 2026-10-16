@@ -83,6 +83,10 @@ The [person and USB reopen test](docs/PERSON_REOPEN_TEST.md) completed two
 [reviewed result](docs/PERSON_REOPEN_RESULT.md) confirms real person overlays,
 clean sampled raw frames and one successful reopen after the recurring CP2102
 shutdown timeout; a recovered camera startup timeout also remains open.
+The [stationary bike-mounted service-test plan](docs/STATIONARY_MOUNTED_SERVICE_TEST.md)
+provides go/no-go gates, portable-power monitoring, the existing ten-minute
+service command, abort/collection instructions and acceptance checks. It has
+not been run; preparing it did not change the Pi or its service.
 All Python modules remain together in `analysis/`; upstream instructions assume
 that directory is the working directory. `analysis/README.md` describes upstream
 usage, not a completed integration here. Do not run it expecting the current Pi
