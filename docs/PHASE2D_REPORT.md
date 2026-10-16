@@ -214,6 +214,12 @@ Recordings, credentials and generated outputs are excluded; nothing was pushed.
 
 ## What remains for the stationary bike-mounted test
 
+Follow-up: the later [person/reopen result](PERSON_REOPEN_RESULT.md) verifies
+actual person overlays, clean sampled raw frames, and one successful next
+capture after the CP210x timeout. It also records a recovered camera startup
+timeout and recurring CP210x shutdown errors. The historical results above
+refer only to the original 60-second Phase 2D run.
+
 1. Fit and document the camera and sensor mounts, viewing directions and cable
    routing. This bench camera viewed a room/ceiling; set a useful forward scene,
    establish sensor clearances and retain the stationary setup. Confirm the

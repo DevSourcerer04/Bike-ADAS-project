@@ -78,6 +78,11 @@ source already installed; deployment is skipped. Use the documented
 `-TestInstalledOnly` mode for that unchanged-source test procedure. See the
 [final Phase 2D report](docs/PHASE2D_REPORT.md) for 297 matching frames, completed
 visual/kernel review and what remains before a stationary bike-mounted test.
+The [person and USB reopen test](docs/PERSON_REOPEN_TEST.md) completed two
+30-second foreground captures without source/service changes. Its
+[reviewed result](docs/PERSON_REOPEN_RESULT.md) confirms real person overlays,
+clean sampled raw frames and one successful reopen after the recurring CP2102
+shutdown timeout; a recovered camera startup timeout also remains open.
 All Python modules remain together in `analysis/`; upstream instructions assume
 that directory is the working directory. `analysis/README.md` describes upstream
 usage, not a completed integration here. Do not run it expecting the current Pi

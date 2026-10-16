@@ -235,7 +235,31 @@ def prepare_installed_test(root, expected):
     return state
 
 
-def bench(root, state):
+def usb_snapshot():
+    """Read sysfs/udev identity; never reset/unbind/reconfigure a USB device."""
+    devices = {}
+    for port in sorted(Path('/dev').glob('ttyUSB*')) + sorted(Path('/dev').glob('ttyACM*')):
+        node = Path('/sys/class/tty') / port.name / 'device'
+        item = {'port': str(port), 'sysfs': str(node.resolve()),
+                'udev': support.command(['udevadm','info','--query=property','--name='+str(port)])}
+        try:
+            for parent in [node.resolve()] + list(node.resolve().parents):
+                if (parent/'idVendor').is_file() and (parent/'idProduct').is_file():
+                    item['usb_device'] = str(parent)
+                    for name in ('idVendor','idProduct','manufacturer','product','serial','busnum','devnum'):
+                        if (parent/name).is_file():
+                            item[name] = (parent/name).read_text().strip()
+                    break
+        except OSError as exc:
+            item['identity_read_error']=str(exc)
+        devices[port.name] = item
+    return {'utc':support.utc(), 'serial_devices':devices,
+            'camera_udev':support.command(['udevadm','info','--query=property','--name=/dev/video0'])}
+
+
+def bench(root, state, *, seconds=60, usb_diagnostics=False):
+    if type(seconds) is not int or not 10 <= seconds <= 60:
+        raise ValueError('Bench duration must be an integer from 10 through 60 seconds')
     report = root / 'bench_evidence.json'
     if report.exists():
         raise RuntimeError('Bench already attempted; refusing another capture')
@@ -249,16 +273,18 @@ def bench(root, state):
     evidence = {'schema_version': 1, 'phase': '2D', 'transaction_id': root.name,
                 'started_utc': support.utc(), 'stage': str(INSTALLED),
                 'official_power_supply_user_confirmed': True, 'stationary_user_confirmed': True,
-                'python': str(support.PYTHON), 'argv': ['bash', str(INSTALLED / 'record.sh'), '60'],
+                'python': str(support.PYTHON), 'argv': ['bash', str(INSTALLED / 'record.sh'), str(seconds)],
                 'quiet_before': quiet, 'installed_before': before, 'power_samples': [first],
                 'kernel_before': precise_kernel_log(since)}
     old_manifests = set(INSTALLED.glob('*_run_info.json'))
+    if usb_diagnostics:
+        evidence['usb_before'] = usb_snapshot()
     save(report, evidence)
     env = dict(os.environ, BIKE_PYTHON=str(support.PYTHON), PYTHONDONTWRITEBYTECODE='1')
     with (root / 'bench_console.log').open('xb') as log:
         proc = subprocess.Popen(evidence['argv'], cwd=INSTALLED, env=env, stdin=subprocess.DEVNULL,
                                 stdout=log, stderr=subprocess.STDOUT)
-        deadline = time.monotonic() + 100
+        deadline = time.monotonic() + seconds + 40
         while proc.poll() is None:
             evidence['power_samples'].append(support.power_sample())
             if time.monotonic() > deadline:
@@ -268,7 +294,7 @@ def bench(root, state):
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
-                evidence['timeout'] = 'Only the installed-path 60-second foreground child was terminated'
+                evidence['timeout'] = 'Only the bounded installed-path foreground child was terminated'
                 break
             time.sleep(1)
         evidence['recorder_exit_code'] = proc.wait()
@@ -280,6 +306,8 @@ def bench(root, state):
     evidence['power_samples'].append(support.power_sample())
     evidence.update(ended_utc=support.utc(), kernel_after=precise_kernel_log(since),
                     installed_after=support.installed_identity())
+    if usb_diagnostics:
+        evidence['usb_after'] = usb_snapshot()
     evidence['installed_unchanged'] = evidence['installed_after'] == before  # During bench, after deployment.
     try:
         evidence['quiet_after'] = support.quiet_snapshot()
@@ -302,6 +330,63 @@ def bench(root, state):
 
 def precise_kernel_log(since):
     return support.command(['journalctl', '-k', '--since', since, '--no-pager', '-o', 'short-iso-precise'])
+
+
+def person_restart_sequence(root, expected):
+    path = root/'sequence.json'
+    if path.exists() or (root/'first').exists() or (root/'reopen').exists():
+        raise RuntimeError('Sequence already attempted; collect instead of rerunning')
+    sequence = {'schema_version':1, 'transaction_id':root.name, 'started_utc':support.utc(),
+                'mode':'person_restart', 'person_in_view_user_confirmed':True,
+                'requested_seconds_each':30, 'runs':[], 'status':'running'}
+    save(path,sequence)
+    try:
+        for label in ('first','reopen'):
+            folder = root/label
+            folder.mkdir(mode=0o700)
+            state = prepare_installed_test(folder,expected)
+            bench(folder,state,seconds=30,usb_diagnostics=True)
+            sequence['runs'].append({'label':label,'run_id':state.get('run_id'),
+                                     'recorder_exit_code':state.get('bench_exit')})
+            save(path,sequence)
+            if state.get('bench_exit') != 0 or not state.get('run_id'):
+                raise RuntimeError(label+' failed; no automatic retry or further capture')
+            diagnostics=json.loads((folder/'bench_evidence.json').read_text())
+            masks=[s.get('mask') for s in diagnostics.get('power_samples',[])]
+            if (diagnostics.get('protected_unchanged') is not True or 'quiet_after_error' in diagnostics
+                    or not masks or any(type(m) is not int or m & 0xf for m in masks)
+                    or ((masks[-1] & 0xf0000) & ~(masks[0] & 0xf0000))):
+                raise RuntimeError(label+' has protected-file/quiet/power diagnostic failure; follow-up skipped')
+            manifest=json.loads((INSTALLED/(state['run_id']+'_run_info.json')).read_text())
+            if any(manifest.get('final_status',{}).get(n,{}).get('status')!='ok'
+                   for n in ('camera','rplidar','tfmini','mpu6050')):
+                raise RuntimeError(label+' has unhealthy sensors; follow-up skipped')
+        sequence['status']='two_captures_finished_review_pending'
+    except Exception as exc:
+        sequence.update(status='incomplete',error=type(exc).__name__+': '+str(exc))
+    sequence['ended_utc']=support.utc()
+    save(path,sequence)
+
+
+def collect_sequence(root):
+    support.quiet_snapshot()
+    sequence=json.loads((root/'sequence.json').read_text())
+    if not sequence.get('ended_utc'):
+        raise RuntimeError('Sequence active/unfinalized; do not collect or start again')
+    result={'transaction_id':root.name,'mode':'person_restart','sequence':sequence,
+            'missing_artifacts':[],'files':[dict(support.entry(root/'sequence.json'),
+            path=str(root/'sequence.json'),local_relative='sequence.json')]}
+    for label in ('first','reopen'):
+        folder=root/label
+        if not (folder/'transaction.json').is_file():
+            result['missing_artifacts'].append(label+': no completed preparation')
+            continue
+        item=collect(folder)
+        result['missing_artifacts'] += [label+': '+s for s in item['missing_artifacts']]
+        local_folder=item['run_id'] or label+'_diagnostics'
+        for entry in item['files']:
+            result['files'].append(dict(entry,local_relative=local_folder+'/'+entry['local_relative']))
+    return result
 
 
 def collect(root):
@@ -370,7 +455,14 @@ def dispatch(request):
     if request['mode'] == 'rollback':
         return rollback(root)
     if request['mode'] == 'collect':
+        if (root/'sequence.json').is_file():
+            return collect_sequence(root)
         return collect(root)
+    if request['mode'] == 'person_restart':
+        if request.get('official_stationary') is not True or request.get('person_in_view') is not True:
+            raise ValueError('Official supply, stationary setup and person-in-view confirmation required')
+        person_restart_sequence(root,request['expected'])
+        return collect_sequence(root)
     if request['mode'] not in ('deploy_test','test_installed') or request.get('official_stationary') is not True:
         raise ValueError('Expected a stationary test/deployment mode and official-supply confirmation')
     if request['mode'] == 'test_installed':
