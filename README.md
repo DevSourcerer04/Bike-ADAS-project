@@ -14,11 +14,15 @@ versioned causal session index with references to original sensor records.
 The earlier external `A:/adas/main.py` audit remains historical;
 that file was not used as a substitute for the verified Pi source.
 
-Phase 2B's bridge is committed locally. Phase 2C adds opt-in unannotated video
-and passed an isolated Pi hardware bench; deployment to the installed service
-remains pending.
+Phase 2B's bridge is committed locally. Phase 2C added opt-in unannotated video
+and passed an isolated Pi hardware bench. Phase 2D verified that the intended
+raw-on files were already installed, skipped deployment and reviewed a complete
+60-second installed-path capture. A recurring USB shutdown error remains open;
+positive person boxes/labels and the bike-mounted setup remain untested.
 The original verified recorder is preserved in Git history (`6ebc6f1`), while
-the current `pi_recorder/main.py` and `record.sh` contain the bench-tested changes.
+`pi_recorder/main.py` retains the bench-tested implementation. The current
+`record.sh` contains the same raw-on default observed in the installed-path
+test. Phase 2C's exact launcher remains in commit `264fb04`.
 
 ```text
 bike-adas-integrated/
@@ -67,6 +71,13 @@ local checks, isolated staging plan and exact 60-second bench command.
 The password-prompted helper is `scripts/Invoke-Phase2CBench.ps1`; see
 [PHASE2C_BENCH_RESULT](docs/PHASE2C_BENCH_RESULT.md) for the passed isolated bench,
 283 matching raw/annotated/log frames, visual review and recorded limitations.
+Phase 2D's [reversible deployment instructions](docs/PHASE2D_DEPLOYMENT.md) include
+the USB shutdown investigation, password-based deployment/rollback helper and
+installed-path stationary test. Read-only inspection found the intended raw-on
+source already installed; deployment is skipped. Use the documented
+`-TestInstalledOnly` mode for that unchanged-source test procedure. See the
+[final Phase 2D report](docs/PHASE2D_REPORT.md) for 297 matching frames, completed
+visual/kernel review and what remains before a stationary bike-mounted test.
 All Python modules remain together in `analysis/`; upstream instructions assume
 that directory is the working directory. `analysis/README.md` describes upstream
 usage, not a completed integration here. Do not run it expecting the current Pi
@@ -85,8 +96,10 @@ model weights downloaded, or full analysis pipeline run for these phases. There
 is no remote. Later phases will build on the session index and test integration
 locally before preparing a final push. Recordings and generated inspection reports remain
 ignored by Git. The raw-video candidate passed local tests and a 60-second Pi
-bench in `/home/bikepi/bike_adas_phase2c_review`. It has not been deployed to the
-installed recorder; the installed files and service remain unchanged.
+bench in `/home/bikepi/bike_adas_phase2c_review`. The intended source was later
+observed in the installed path and its 60-second capture was verified without
+replacing source. The inspection does not establish how it got there. Service
+units were unchanged; no service was started during either foreground bench.
 
 Original authorship and acknowledgements remain in the copied files and in
 `analysis/README.md`. No tracked license or separate notice file was present in

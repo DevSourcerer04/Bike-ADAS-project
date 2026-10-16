@@ -40,9 +40,14 @@ def inspect_power(run_dir):
               'limitation': 'One-second host polls cannot exclude shorter events. Pre-existing history bits do not date an event to this bench.'}
     passed = (evidence.get('recorder_exit_code') == 0 and not evidence.get('timeout')
               and evidence.get('official_power_supply_user_confirmed') is True
-              and evidence.get('installed_unchanged') is True and 'quiet_after' in evidence
+              and evidence.get('installed_unchanged') is True and 'quiet_after' in evidence and 'quiet_after_error' not in evidence
               and known and not current and new_history == 0 and accessible and not warnings)
     result['checks_passed'] = passed
+    if evidence.get('phase') == '2D':
+        result['protected_sources_units_weights_and_old_recordings_unchanged'] = evidence.get('protected_unchanged')
+        result['stationary_user_confirmed'] = evidence.get('stationary_user_confirmed')
+        passed = passed and evidence.get('protected_unchanged') is True and evidence.get('stationary_user_confirmed') is True
+        result['checks_passed'] = passed
     return result, passed
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command to record a bounded, timestamped run. Defaults to 10 minutes.
+# One command to record raw + annotated video. Defaults to 10 minutes.
 set -euo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -7,13 +7,13 @@ PYTHON="${BIKE_PYTHON:-/home/bikepi/bike-venv/bin/python}"
 SECONDS_TO_RECORD="${1:-600}"
 
 if [[ $# -gt 2 || ! "$SECONDS_TO_RECORD" =~ ^[1-9][0-9]*$ ||
-      ( $# -eq 2 && "${2:-}" != "--save-raw-video" ) ]]; then
-    echo "Usage: bash record.sh [positive-duration-in-seconds] [--save-raw-video]" >&2
+      ( $# -eq 2 && "${2:-}" != "--save-raw-video" && "${2:-}" != "--no-raw-video" ) ]]; then
+    echo "Usage: bash record.sh [positive-duration-in-seconds] [--save-raw-video|--no-raw-video]" >&2
     exit 2
 fi
-raw_video_args=()
-if [[ "${2:-}" == "--save-raw-video" ]]; then
-    raw_video_args+=(--save-raw-video)
+raw_video_args=(--save-raw-video)
+if [[ "${2:-}" == "--no-raw-video" ]]; then
+    raw_video_args=()
 fi
 
 if [[ ! -x "$PYTHON" ]]; then
