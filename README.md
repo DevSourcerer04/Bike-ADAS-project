@@ -113,3 +113,43 @@ units were unchanged; no service was started during either foreground bench.
 Original authorship and acknowledgements remain in the copied files and in
 `analysis/README.md`. No tracked license or separate notice file was present in
 the source snapshot; this repository does not add a license for upstream work.
+
+## Faculty demo: annotation checks and detector workflow
+
+Run in PowerShell with Python 3.10+. The demo uses only the standard library,
+creates temporary synthetic images/labels, stages reviewed frames, excludes
+pending/excluded frames, rejects malformed CSV, and plans train/test commands.
+It does not train, run a detector, download anything, or contact the Pi.
+
+```powershell
+Set-Location A:\adas\bike-adas-integrated
+python scripts\vlog_dataset.py --help
+python scripts\check_vlog_workflow.py
+python scripts\vlog_dataset.py audit --source data\vlog_annotations --report outputs\vlog_audit.json
+# Audit exit 2 means source problems were found; read the report, do not repair data automatically.
+```
+
+The existing 70/30 ride split is fixed by `split_manifest.csv`; choose development
+validation rides only from its seven training rides. The following example
+reserves `ride_07`; it needs reviewed eligible frames on that ride and at least
+one other training ride. Annotation completion and class metadata agreement are
+prerequisites. Build refuses an existing destination and never changes source.
+
+```powershell
+python scripts\vlog_dataset.py build --source data\vlog_annotations --output data\vlog_yolo --val-rides ride_07 --dry-run
+python scripts\vlog_dataset.py build --source data\vlog_annotations --output data\vlog_yolo --val-rides ride_07
+python scripts\detector_workflow.py train --dataset data\vlog_yolo --model weights\yolov8x.pt --device cpu --epochs 50 --seed 42 --output outputs\vlog_train --dry-run
+# LATER: install the existing analysis/requirements.txt workflow and supply local weights first.
+python scripts\detector_workflow.py train --dataset data\vlog_yolo --model weights\yolov8x.pt --device 0 --epochs 50 --seed 42 --output outputs\vlog_train
+python scripts\detector_workflow.py test --dataset data\vlog_yolo --checkpoint outputs\vlog_train\finetuned\weights\best.pt --baseline outputs\vlog_train\baseline.pt --device 0 --seed 42 --output outputs\vlog_test
+python scripts\replay_detections.py --video path\to\saved_video.mp4 --checkpoint outputs\vlog_train\finetuned\weights\best.pt --output outputs\vlog_replay --device cpu --max-frames 30
+```
+
+Training retains the pretrained checkpoint as `baseline.pt`. Testing refuses
+incomplete held-out annotations and reports precision, recall, mAP50, mAP50-95
+and class support; baseline evaluation accounts for COCO's different bus/truck
+IDs. Replay exports compatible detections, with unavailable safety scores
+explicitly null: video alone supplies no calibrated metric distance, motion or
+ego speed. See [the replay contract](docs/REPLAY_INTERFACE.md) and
+[the implementation and verification record](docs/VLOG_WORKFLOW_REVIEW.md) for
+the observed dataset blockers, full commands, prerequisites and actual checks.

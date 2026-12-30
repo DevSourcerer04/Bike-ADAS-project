@@ -1,0 +1,13 @@
+window_id,video_path,draft_risk_label,visible_cue,review_status
+ride_01_w000,risk_clips/train/ride_01/ride_01_w000.mp4,low,The white van ahead stays at an apparently stable gap in stopped or slow traffic.,needs_human_review
+ride_01_w007,risk_clips/train/ride_01/ride_01_w007.mp4,caution,The lane ahead opens into an intersection with vehicles near both sides of the crossing.,needs_human_review
+ride_02_w002,risk_clips/train/ride_02/ride_02_w002.mp4,unrateable,The view swings left to a nearby white car before returning; the forward path is interrupted.,needs_human_review
+ride_02_w003,risk_clips/train/ride_02/ride_02_w003.mp4,low,The car directly ahead stays in a stable position in the queue.,needs_human_review
+ride_02_w009,risk_clips/train/ride_02/ride_02_w009.mp4,caution,The rider advances into a narrow gap with vehicles on either side.,needs_human_review
+ride_04_w001,risk_clips/train/ride_04/ride_04_w001.mp4,caution,A rock is visible in the travel lane and a motorcycle ahead is rounding the bend.,needs_human_review
+ride_04_w003,risk_clips/train/ride_04/ride_04_w003.mp4,caution,A wet section and snowbank constrain the available path behind a motorcycle.,needs_human_review
+ride_04_w009,risk_clips/train/ride_04/ride_04_w009.mp4,unrateable,A nearby part of the camera rider or gear obscures much of the road mid-window.,needs_human_review
+ride_06_w001,risk_clips/train/ride_06/ride_06_w001.mp4,caution,A dark car is close to the mouth of a side junction ahead.,needs_human_review
+ride_06_w006,risk_clips/train/ride_06/ride_06_w006.mp4,low,The motorcycle ahead stays in the same lane and the gap appears stable.,needs_human_review
+ride_06_w009,risk_clips/train/ride_06/ride_06_w009.mp4,low,The rider continues behind the leading motorcycle; the visible pedestrian remains at the roadside.,needs_human_review
+ride_07_w000,risk_clips/train/ride_07/ride_07_w000.mp4,unrateable,The road is lit only in a narrow patch and the nearby surroundings are too dark to judge confidently.,needs_human_review

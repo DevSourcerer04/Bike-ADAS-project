@@ -1,0 +1,10 @@
+data/images/train/ride_01_f0000.jpg
+data/images/train/ride_01_f0004.jpg
+data/images/train/ride_01_f0007.jpg
+data/images/train/ride_01_f0017.jpg
+data/images/train/ride_01_f0021.jpg
+data/images/train/ride_01_f0022.jpg
+data/images/train/ride_01_f0024.jpg
+data/images/train/ride_01_f0031.jpg
+data/images/train/ride_01_f0035.jpg
+data/images/train/ride_01_f0038.jpg

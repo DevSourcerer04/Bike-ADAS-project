@@ -1,6 +1,7 @@
 # Local datasets, sessions, recordings, and sensor captures
 **/data/*
 !**/data/.gitkeep
+data/vlog_yolo/
 datasets/
 dataset/
 kitti/
@@ -35,6 +36,7 @@ logs/
 *.webm
 *.h264
 *.h265
+*.zip
 
 # Generated results; keep the empty directory in Git
 **/outputs/*
@@ -90,3 +92,13 @@ htmlcov/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Keep small VLOG review metadata while leaving media and raw labels local
+!data/vlog_annotations/
+data/vlog_annotations/**
+!data/vlog_annotations/*.csv
+!data/vlog_annotations/*.json
+!data/vlog_annotations/*.md
+!data/vlog_annotations/*.py
+!data/vlog_annotations/classes.txt
+!data/vlog_annotations/train.txt

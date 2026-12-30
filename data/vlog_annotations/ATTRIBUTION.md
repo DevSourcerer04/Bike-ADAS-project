@@ -1,0 +1,16 @@
+# Footage credits
+
+These files are muted, trimmed and re-encoded excerpts of videos originally published on YouTube. They were obtained from the downloadable Wikimedia Commons copies. The source pages list the licenses; pending Commons reviews are marked in the manifest.
+
+| Clip | Creator | YouTube original | Wikimedia Commons copy | License | Time used (s) |
+|---|---|---|---|---|---|
+| ride_01_clip01 | Oddspite rides | [Original](https://www.youtube.com/watch?v=PyrauFdpwGo) | [Source and rights](https://commons.wikimedia.org/wiki/File:Daily_CFMOTO_800MT_-_EXPLORE_Commute_in_Ljubljana_%E2%80%93_Episode_304_-_POV_Ride_Experience.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 610–652 |
+| ride_02_clip01 | Oddspite rides | [Original](https://www.youtube.com/watch?v=5MqrSoqSYcs) | [Source and rights](https://commons.wikimedia.org/wiki/File:Daily_Honda_XL750_TRANSALP_Commute_in_Ljubljana_%E2%80%93_Episode_341_-_POV_Ride_Experience.webm) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 88–130 |
+| ride_03_clip01 | Oddspite rides | [Original](https://www.youtube.com/watch?v=dbw8g97HgmA) | [Source and rights](https://commons.wikimedia.org/wiki/File:Daily_CFMOTO_800MT_-_EXPLORE_around_KORITNICA_%E2%80%93_Episode_306_-_POV_Ride_Experience.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 245–287 |
+| ride_04_clip01 | Traveler and Trekker | [Original](https://www.youtube.com/watch?v=ogdNcqJS36U) | [Source and rights](https://commons.wikimedia.org/wiki/File:Bike_Trip_to_Leh-Ladakh-_Part_1-_Journey_through_Spiti_Valley.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 42–84 |
+| ride_05_clip01 | Enfield Warriors | [Original](https://www.youtube.com/watch?v=uBvkwPkTxX0) | [Source and rights](https://commons.wikimedia.org/wiki/File:Crossing_Tanglang-la_Pass,_Leh,_Ladakh.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 82–124 |
+| ride_06_clip01 | Zbigniew “ZIBEN” Jaworowski | [Original](https://www.youtube.com/watch?v=ZByOq18AT3w) | [Source and rights](https://commons.wikimedia.org/wiki/File:S%C5%82owenia,_Bled_17-21.07.2025_vol._1.webm) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 294–336 |
+| ride_07_clip01 | Big Mark Moto | [Original](https://www.youtube.com/watch?v=ZZPXIObn48c) | [Source and rights](https://commons.wikimedia.org/wiki/File:Motorcycle_night_city_ride_-_Maribor,_Slovenia.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 17–59 |
+| ride_08_clip01 | Phil Anderson | [Original](https://www.youtube.com/watch?v=qOt1MLNRXk4) | [Source and rights](https://commons.wikimedia.org/wiki/File:Jammu_to_Srinagar_on_a_Royal_Enfield_Bullet_500.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 232–274 |
+| ride_09_clip01 | Hai Long Nguyen | [Original](https://www.youtube.com/watch?v=nJXC-5ri7EY) | [Source and rights](https://commons.wikimedia.org/wiki/File:Manali-_KeyLong_on_bike,_2012.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 19–61 |
+| ride_10_clip01 | Roderick Houston | [Original](https://www.youtube.com/watch?v=IfQH3YVkOFk) | [Source and rights](https://commons.wikimedia.org/wiki/File:Motorcycle_ride_around_Guam,_Honda_cb1000r._Team_T.W.O....webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 103–130 |

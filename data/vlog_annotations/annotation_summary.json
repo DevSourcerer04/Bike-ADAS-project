@@ -1,0 +1,16 @@
+{
+  "label_status": "pending",
+  "split_status": "provisional",
+  "rides": {
+    "train": 7,
+    "test": 3
+  },
+  "frames": {
+    "train": 294,
+    "test": 111
+  },
+  "risk_windows": {
+    "train": 98,
+    "test": 37
+  }
+}
